@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Content Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            background-attachment: fixed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 1rem;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-light);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            background: rgba(0, 242, 254, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-generate {
+            display: inline-block;
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.4);
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 242, 254, 0.6);
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-box {
+            margin-top: 2rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1.5rem;
+            min-height: 200px;
+            white-space: pre-wrap;
+            font-family: inherit;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .result-box.active {
+            display: block;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 2.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .modal-content p {
+            margin-bottom: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .modal-content input {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-content .btn-save {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .modal-content .btn-save:hover {
+            transform: translateY(-2px);
+        }
+        
+        .loader {
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+            display: none;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- API Key Modal -->
+    <div id="apiModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Welcome to Content Studio</h2>
+            <p>To power the AI, please enter your free Gemini API key from <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: var(--primary);">Google AI Studio</a>.</p>
+            <input type="text" id="apiKeyInput" placeholder="AIzaSy...">
+            <button class="btn-save" onclick="saveApiKey()">Save & Start Generating</button>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1 id="logo" style="cursor:pointer;" onclick="showApiModal()">Finance Content Studio</h1>
+        <p>100% AI-Powered Faceless Video Workflows</p>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="setTab('script', this)">📝 Full Script</button>
+            <button class="tab-btn" onclick="setTab('titles', this)">🎯 Video Titles</button>
+            <button class="tab-btn" onclick="setTab('hook', this)">⚡ Hooks</button>
+            <button class="tab-btn" onclick="setTab('thumbnail', this)">🖼️ Thumbnails</button>
+            <button class="tab-btn" onclick="setTab('description', this)">📋 Description</button>
+        </div>
+
+        <div class="form-group">
+            <label for="topic">Video Topic / Idea</label>
+            <input type="text" id="topic" placeholder="e.g., 5 Money Habits That Keep You Poor">
+        </div>
+
+        <div class="form-group" style="display: flex; gap: 1rem;">
+            <div style="flex: 1;">
+                <label for="audience">Target Audience</label>
+                <select id="audience">
+                    <option value="US/UK/Australia (High RPM)">US / UK / Australia (High RPM)</option>
+                    <option value="Global Beginners">Global Beginners</option>
+                    <option value="Advanced Investors">Advanced Investors</option>
+                </select>
+            </div>
+            <div style="flex: 1;">
+                <label for="length">Video Length</label>
+                <select id="length">
+                    <option value="Shorts (< 60 secs)">YouTube Shorts (< 60s)</option>
+                    <option value="Long Form (8-10 mins)">Long Form (8-10 mins)</option>
+                </select>
+            </div>
+        </div>
+
+        <button id="generateBtn" class="btn-generate" onclick="generateContent()">Generate Content</button>
+        
+        <div id="loader" class="loader"></div>
+
+        <div id="result" class="result-box"></div>
+    </div>
+
+    <script>
+        let currentTab = 'script';
+        let apiKey = '';
+
+        // Initialize
+        window.onload = () => {
+            try {
+                const savedKey = localStorage.getItem('geminiApiKey');
+                if (savedKey) {
+                    apiKey = savedKey;
+                    document.getElementById('apiModal').classList.add('hidden');
+                }
+            } catch (e) {
+                // Ignore localStorage errors (e.g., in sandboxed environments)
+                console.log("localStorage not available, key won't persist across reloads.");
+            }
+        };
+
+        function showApiModal() {
+            document.getElementById('apiModal').classList.remove('hidden');
+            if(apiKey) {
+                document.getElementById('apiKeyInput').value = apiKey;
+            }
+        }
+
+        function saveApiKey() {
+            const key = document.getElementById('apiKeyInput').value.trim();
+            if (key) {
+                apiKey = key;
+                try {
+                    localStorage.setItem('geminiApiKey', key);
+                } catch (e) {}
+                document.getElementById('apiModal').classList.add('hidden');
+            } else {
+                alert("Please enter an API key.");
+            }
+        }
+
+        function setTab(tabId, btnElement) {
+            currentTab = tabId;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+        }
+
+        async function generateContent() {
+            if (!apiKey) {
+                showApiModal();
+                return;
+            }
+
+            const topic = document.getElementById('topic').value.trim();
+            if (!topic) {
+                alert('Please enter a video topic!');
+                return;
+            }
+
+            const audience = document.getElementById('audience').value;
+            const length = document.getElementById('length').value;
+            const resultBox = document.getElementById('result');
+            const loader = document.getElementById('loader');
+            const btn = document.getElementById('generateBtn');
+
+            // Set Prompt based on tab
+            let prompt = "";
+            switch(currentTab) {
+                case 'script':
+                    prompt = `Write a highly engaging, professional YouTube video script about "${topic}". The target audience is ${audience}. Video length format: ${length}. Include a strong hook, intro, clear value delivery, and an outro with a Call to Action to subscribe. Structure it with [Visuals/B-Roll] notes and [Audio/Voiceover] text. Keep it tailored to the finance niche.`;
+                    break;
+                case 'titles':
+                    prompt = `Generate 10 highly clickable, viral YouTube titles for a finance video about "${topic}". The target audience is ${audience}. Make them create curiosity and urgency. Do not use clickbait that is false, but make them irresistible.`;
+                    break;
+                case 'hook':
+                    prompt = `Write 5 different, high-retention 15-second opening hooks for a YouTube finance video about "${topic}". The goal is to maximize viewer retention in the first 30 seconds for an audience of ${audience}. Use strong emotional triggers or shocking facts.`;
+                    break;
+                case 'thumbnail':
+                    prompt = `Describe 3 detailed Canva-ready YouTube thumbnail concepts for a finance video about "${topic}". For each concept, describe the background visual, the specific text overlay (keep it under 5 words), and any psychological elements (arrows, colors, emotions) that will increase the Click-Through Rate (CTR).`;
+                    break;
+                case 'description':
+                    prompt = `Write a fully optimized YouTube description for a finance video about "${topic}". Include an engaging summary, SEO keywords naturally woven in, 5-7 relevant hashtags, and a generic template for timestamps. Audience: ${audience}.`;
+                    break;
+            }
+
+            // UI Loading state
+            btn.disabled = true;
+            btn.innerText = "Generating...";
+            resultBox.classList.remove('active');
+            loader.style.display = 'block';
+
+            try {
+                // Since Gemini API uses v1beta for gemini-1.5-pro or gemini-pro
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }]
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error?.message || 'API Error');
+                }
+
+                const data = await response.json();
+                const text = data.candidates[0].content.parts[0].text;
+                
+                resultBox.innerText = text;
+                resultBox.classList.add('active');
+            } catch (error) {
+                console.error(error);
+                resultBox.innerText = `Error generating content: ${error.message}\n\nPlease check your API key and try again.`;
+                resultBox.classList.add('active');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Generate Content";
+                loader.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
